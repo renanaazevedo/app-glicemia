@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { obterNomesInsulina } from '../lib/config'
 import { atualizarRegistro, criarRegistro, obterRegistro } from '../lib/registros'
@@ -46,7 +46,7 @@ function Erro({ texto }: { texto?: string }) {
   return texto ? <p role="alert" className="text-sm text-red-700">{texto}</p> : null
 }
 
-export default function Registrar() {
+function Registrar() {
   const { id } = useParams()
   const navigate = useNavigate()
   const [form, setForm] = useState<FormularioRegistro>(formularioVazio)
@@ -56,6 +56,18 @@ export default function Registrar() {
   const [erroCarga, setErroCarga] = useState('')
   const [erroRegistro, setErroRegistro] = useState('')
   const [carregando, setCarregando] = useState(Boolean(id))
+  // Em registro novo, enquanto a pessoa não mexe na data, vale a hora atual.
+  const dataEditada = useRef(false)
+
+  useEffect(() => {
+    if (id) return
+    function aoVoltar() {
+      if (document.visibilityState !== 'visible' || dataEditada.current) return
+      setForm((f) => ({ ...f, medidoEm: paraCampoData(new Date()) }))
+    }
+    document.addEventListener('visibilitychange', aoVoltar)
+    return () => document.removeEventListener('visibilitychange', aoVoltar)
+  }, [id])
 
   useEffect(() => {
     let ativo = true
@@ -103,7 +115,9 @@ export default function Registrar() {
 
   async function enviar(e: FormEvent) {
     e.preventDefault()
-    const r = validarRegistro(form, new Date())
+    const agora = new Date()
+    const dados = !id && !dataEditada.current ? { ...form, medidoEm: paraCampoData(agora) } : form
+    const r = validarRegistro(dados, agora)
     if (!r.ok) {
       setErros(r.erros)
       return
@@ -143,7 +157,7 @@ export default function Registrar() {
         <label htmlFor="medidoEm">Data e hora</label>
         <input
           id="medidoEm" type="datetime-local" value={form.medidoEm}
-          onChange={(e) => mudar({ medidoEm: e.target.value })} className={campo}
+          onChange={(e) => { dataEditada.current = true; mudar({ medidoEm: e.target.value }) }} className={campo}
         />
         <Erro texto={erros.medidoEm} />
       </div>
@@ -229,4 +243,10 @@ export default function Registrar() {
       </button>
     </form>
   )
+}
+
+// Cada registro (ou "novo") ganha uma instância nova do formulário.
+export function RegistrarRota() {
+  const { id } = useParams()
+  return <Registrar key={id ?? 'novo'} />
 }

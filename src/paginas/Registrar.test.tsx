@@ -1,10 +1,10 @@
-import { render, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
+import { Link, MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { obterNomesInsulina } from '../lib/config'
 import { atualizarRegistro, criarRegistro, obterRegistro } from '../lib/registros'
-import Registrar from './Registrar'
+import { RegistrarRota } from './Registrar'
 
 vi.mock('../lib/registros', () => ({
   criarRegistro: vi.fn(), atualizarRegistro: vi.fn(), obterRegistro: vi.fn(),
@@ -16,13 +16,18 @@ function Historico() {
   return <p>Histórico {state?.aviso}</p>
 }
 
+function LinkNovo() {
+  return <Link to="/registrar">Novo registro</Link>
+}
+
 function montar(caminho = '/registrar') {
   const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
   render(
     <MemoryRouter initialEntries={[caminho]}>
+      <LinkNovo />
       <Routes>
-        <Route path="/registrar" element={<Registrar />} />
-        <Route path="/registrar/:id" element={<Registrar />} />
+        <Route path="/registrar" element={<RegistrarRota />} />
+        <Route path="/registrar/:id" element={<RegistrarRota />} />
         <Route path="/historico" element={<Historico />} />
       </Routes>
     </MemoryRouter>,
@@ -140,5 +145,63 @@ describe('Registrar', () => {
       await screen.findByText('Não foi possível salvar. Verifique a conexão e tente de novo.'),
     ).toBeInTheDocument()
     expect(screen.getByLabelText('Glicemia')).toHaveValue('112')
+  })
+
+  it('ao sair da edição para "Registrar" o formulário volta vazio e com a hora atual', async () => {
+    vi.mocked(obterRegistro).mockResolvedValue({
+      id: 'abc', medidoEm: new Date('2026-12-20T19:30:00-03:00').toISOString(), glicemiaMgdl: 140,
+      momento: 'depois', refeicao: 'jantar', insulinaUnidades: 2, insulinaTipo: 2,
+    })
+    const user = montar('/registrar/abc')
+    await waitFor(() => expect(screen.getByLabelText('Glicemia')).toHaveValue('140'))
+    await user.click(screen.getByRole('link', { name: 'Novo registro' }))
+    expect(await screen.findByRole('button', { name: 'Salvar' })).toBeInTheDocument()
+    expect(screen.getByLabelText('Glicemia')).toHaveValue('')
+    expect(screen.getByLabelText('Data e hora')).toHaveValue('2026-12-21T08:15')
+  })
+
+  it('ao sair de "Registro não encontrado" para "Registrar" mostra o formulário', async () => {
+    vi.mocked(obterRegistro).mockResolvedValue(null)
+    const user = montar('/registrar/zzz')
+    expect(await screen.findByText('Registro não encontrado.')).toBeInTheDocument()
+    await user.click(screen.getByRole('link', { name: 'Novo registro' }))
+    expect(await screen.findByLabelText('Glicemia')).toBeInTheDocument()
+    expect(screen.queryByText('Registro não encontrado.')).not.toBeInTheDocument()
+  })
+
+  it('sem mexer na data, salva com a hora do momento de salvar', async () => {
+    const user = montar()
+    await user.type(screen.getByLabelText('Glicemia'), '112')
+    await user.click(screen.getByRole('button', { name: 'Outro momento' }))
+    vi.setSystemTime(new Date('2026-12-21T12:00:00-03:00'))
+    await user.click(salvar())
+    await waitFor(() => expect(criarRegistro).toHaveBeenCalled())
+    expect(vi.mocked(criarRegistro).mock.calls[0][0].medidoEm).toBe(
+      new Date('2026-12-21T12:00:00-03:00').toISOString(),
+    )
+  })
+
+  it('ao voltar para a aba, atualiza a data se ela não foi editada', async () => {
+    montar()
+    expect(screen.getByLabelText('Data e hora')).toHaveValue('2026-12-21T08:15')
+    vi.setSystemTime(new Date('2026-12-21T12:00:00-03:00'))
+    Object.defineProperty(document, 'visibilityState', { value: 'visible', configurable: true })
+    act(() => { document.dispatchEvent(new Event('visibilitychange')) })
+    expect(screen.getByLabelText('Data e hora')).toHaveValue('2026-12-21T12:00')
+  })
+
+  it('mantém a data editada pelo usuário', async () => {
+    const user = montar()
+    await user.type(screen.getByLabelText('Glicemia'), '112')
+    await user.click(screen.getByRole('button', { name: 'Outro momento' }))
+    fireEvent.change(screen.getByLabelText('Data e hora'), { target: { value: '2026-12-21T07:00' } })
+    vi.setSystemTime(new Date('2026-12-21T12:00:00-03:00'))
+    act(() => { document.dispatchEvent(new Event('visibilitychange')) })
+    expect(screen.getByLabelText('Data e hora')).toHaveValue('2026-12-21T07:00')
+    await user.click(salvar())
+    await waitFor(() => expect(criarRegistro).toHaveBeenCalled())
+    expect(vi.mocked(criarRegistro).mock.calls[0][0].medidoEm).toBe(
+      new Date('2026-12-21T07:00:00-03:00').toISOString(),
+    )
   })
 })

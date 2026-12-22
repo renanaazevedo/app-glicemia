@@ -5,7 +5,7 @@ import Configuracoes from './paginas/Configuracoes'
 import Entrar from './paginas/Entrar'
 import Graficos from './paginas/Graficos'
 import Historico from './paginas/Historico'
-import Registrar from './paginas/Registrar'
+import { RegistrarRota } from './paginas/Registrar'
 import Responsaveis from './paginas/Responsaveis'
 import { useSessao } from './lib/sessao'
 
@@ -26,8 +26,8 @@ export default function App() {
         }
       >
         <Route path="/" element={<Inicio />} />
-        <Route path="/registrar" element={<SoDono><Registrar /></SoDono>} />
-        <Route path="/registrar/:id" element={<SoDono><Registrar /></SoDono>} />
+        <Route path="/registrar" element={<SoDono><RegistrarRota /></SoDono>} />
+        <Route path="/registrar/:id" element={<SoDono><RegistrarRota /></SoDono>} />
         <Route path="/historico" element={<Historico />} />
         <Route path="/graficos" element={<Graficos />} />
         <Route path="/responsaveis" element={<SoDono><Responsaveis /></SoDono>} />
