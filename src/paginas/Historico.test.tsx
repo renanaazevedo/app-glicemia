@@ -1,6 +1,6 @@
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter } from 'react-router-dom'
+import { MemoryRouter, useLocation } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { obterNomesInsulina } from '../lib/config'
 import { deslocarPeriodo, intervaloDoPeriodo } from '../lib/periodo'
@@ -34,11 +34,22 @@ function sessao(papel: 'dono' | 'responsavel') {
   } as ReturnType<typeof useSessao>)
 }
 
+function SondaEstado() {
+  const { state } = useLocation()
+  return <output data-testid="estado">{JSON.stringify(state)}</output>
+}
+
+function voltarParaAba() {
+  Object.defineProperty(document, 'visibilityState', { value: 'visible', configurable: true })
+  act(() => { document.dispatchEvent(new Event('visibilitychange')) })
+}
+
 function montar(estado?: unknown) {
   const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
   render(
     <MemoryRouter initialEntries={[{ pathname: '/historico', state: estado }]}>
       <Historico />
+      <SondaEstado />
     </MemoryRouter>,
   )
   return user
@@ -178,5 +189,42 @@ describe('Historico', () => {
   it('mostra o aviso vindo do estado', async () => {
     montar({ aviso: 'Registro salvo.' })
     expect(await screen.findByText('Registro salvo.')).toBeInTheDocument()
+  })
+
+  it('limpa o aviso do estado da navegação mas mantém a mensagem na tela', async () => {
+    montar({ aviso: 'Registro salvo.' })
+    expect(await screen.findByText('Registro salvo.')).toBeInTheDocument()
+    await waitFor(() => expect(screen.getByTestId('estado')).toHaveTextContent('null'))
+    expect(screen.getByText('Registro salvo.')).toBeInTheDocument()
+  })
+
+  it('ao voltar para a aba, busca de novo o período atual', async () => {
+    montar()
+    await screen.findByText(/112 mg\/dL/)
+    const antes = vi.mocked(listarRegistros).mock.calls.length
+    voltarParaAba()
+    await waitFor(() => expect(vi.mocked(listarRegistros).mock.calls.length).toBe(antes + 1))
+  })
+
+  it('depois da meia-noite, volta para o novo dia', async () => {
+    montar()
+    await screen.findByText(/112 mg\/dL/)
+    expect(screen.getByRole('button', { name: 'Próximo período' })).toBeDisabled()
+    const amanha = new Date('2026-12-22T00:10:00-03:00')
+    vi.setSystemTime(amanha)
+    voltarParaAba()
+    const { inicio, fim } = intervaloDoPeriodo('dia', amanha)
+    await waitFor(() => expect(listarRegistros).toHaveBeenLastCalledWith(inicio, fim))
+    expect(screen.getByText('22/12/2026')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Próximo período' })).toBeDisabled()
+  })
+
+  it('depois da meia-noite não mexe no período que estava no passado', async () => {
+    const user = montar()
+    await screen.findByText(/112 mg\/dL/)
+    await user.click(screen.getByRole('button', { name: 'Período anterior' }))
+    vi.setSystemTime(new Date('2026-12-22T00:10:00-03:00'))
+    voltarParaAba()
+    expect(await screen.findByText('20/12/2026')).toBeInTheDocument()
   })
 })

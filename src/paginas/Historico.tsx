@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, useLocation } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { SeletorPeriodo } from '../componentes/SeletorPeriodo'
 import { obterNomesInsulina } from '../lib/config'
-import { intervaloDoPeriodo, type Escala } from '../lib/periodo'
+import { useAoVoltarParaAba } from '../lib/aoVoltarParaAba'
+import { intervaloDoPeriodo, referenciaAoVoltar, type Escala } from '../lib/periodo'
 import { apagarRegistro, listarRegistros } from '../lib/registros'
 import { ROTULO_MOMENTO, ROTULO_REFEICAO } from '../lib/rotulos'
 import { useSessao } from '../lib/sessao'
@@ -41,10 +42,16 @@ const botao = 'inline-flex min-h-11 items-center rounded-lg border border-slate-
 
 export default function Historico() {
   const { papel } = useSessao()
-  const { state } = useLocation()
-  const aviso = (state as { aviso?: string } | null)?.aviso
+  const { state, pathname } = useLocation()
+  const navigate = useNavigate()
+  // O aviso vem da navegação; guardamos e limpamos o estado para não reaparecer ao recarregar.
+  const [aviso] = useState(() => (state as { aviso?: string } | null)?.aviso)
+  useEffect(() => {
+    if (aviso) navigate(pathname, { replace: true, state: null })
+  }, [aviso, navigate, pathname])
   const [escala, setEscala] = useState<Escala>('dia')
   const [referencia, setReferencia] = useState(() => new Date())
+  const [agora, setAgora] = useState(() => new Date())
   const [registros, setRegistros] = useState<Registro[]>([])
   const [carregando, setCarregando] = useState(true)
   const [erro, setErro] = useState(false)
@@ -52,6 +59,13 @@ export default function Historico() {
   const [tentativa, setTentativa] = useState(0)
   const [nomes, setNomes] = useState<NomesInsulina>(NOMES_PADRAO)
   const ultima = useRef(0)
+
+  useAoVoltarParaAba(() => {
+    const novo = new Date()
+    setReferencia((r) => referenciaAoVoltar(escala, r, agora, novo))
+    setAgora(novo)
+    setTentativa((t) => t + 1)
+  })
 
   useEffect(() => {
     let ativo = true
@@ -118,7 +132,8 @@ export default function Historico() {
       <SeletorPeriodo
         escala={escala}
         referencia={referencia}
-        onMudar={(e, r) => { setEscala(e); setReferencia(r) }}
+        agora={agora}
+        onMudar={(e, r) => { setEscala(e); setReferencia(r); setAgora(new Date()) }}
       />
       {erroApagar && <p role="alert" className="text-red-700">Não foi possível apagar. Tente de novo.</p>}
       {erro ? (

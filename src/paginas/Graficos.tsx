@@ -3,7 +3,8 @@ import { GraficoGlicemia } from '../componentes/GraficoGlicemia'
 import { GraficoInsulina } from '../componentes/GraficoInsulina'
 import { SeletorPeriodo } from '../componentes/SeletorPeriodo'
 import { obterNomesInsulina } from '../lib/config'
-import { intervaloDoPeriodo, somarInsulinaPorDia, type Escala } from '../lib/periodo'
+import { useAoVoltarParaAba } from '../lib/aoVoltarParaAba'
+import { intervaloDoPeriodo, referenciaAoVoltar, somarInsulinaPorDia, type Escala } from '../lib/periodo'
 import { listarRegistros } from '../lib/registros'
 import type { NomesInsulina, Registro } from '../tipos'
 
@@ -13,12 +14,20 @@ const botao = 'inline-flex min-h-11 items-center rounded-lg border border-slate-
 export default function Graficos() {
   const [escala, setEscala] = useState<Escala>('dia')
   const [referencia, setReferencia] = useState(() => new Date())
+  const [agora, setAgora] = useState(() => new Date())
   const [registros, setRegistros] = useState<Registro[]>([])
   const [carregando, setCarregando] = useState(true)
   const [erro, setErro] = useState(false)
   const [tentativa, setTentativa] = useState(0)
   const [nomes, setNomes] = useState<NomesInsulina>(NOMES_PADRAO)
   const ultima = useRef(0)
+
+  useAoVoltarParaAba(() => {
+    const novo = new Date()
+    setReferencia((r) => referenciaAoVoltar(escala, r, agora, novo))
+    setAgora(novo)
+    setTentativa((t) => t + 1)
+  })
 
   useEffect(() => {
     let ativo = true
@@ -54,7 +63,8 @@ export default function Graficos() {
       <SeletorPeriodo
         escala={escala}
         referencia={referencia}
-        onMudar={(e, r) => { setEscala(e); setReferencia(r) }}
+        agora={agora}
+        onMudar={(e, r) => { setEscala(e); setReferencia(r); setAgora(new Date()) }}
       />
       {erro ? (
         <div role="alert" className="flex flex-col items-start gap-3">

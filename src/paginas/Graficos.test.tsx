@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react'
+import { act, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { obterNomesInsulina } from '../lib/config'
@@ -105,5 +105,25 @@ describe('Graficos', () => {
     resolverVelha([completo])
     await Promise.resolve()
     expect(screen.queryByTestId('glicemia')).toBeNull()
+  })
+
+  it('ao voltar para a aba, busca de novo o período atual', async () => {
+    montar()
+    await screen.findByTestId('glicemia')
+    const antes = vi.mocked(listarRegistros).mock.calls.length
+    Object.defineProperty(document, 'visibilityState', { value: 'visible', configurable: true })
+    act(() => { document.dispatchEvent(new Event('visibilitychange')) })
+    await waitFor(() => expect(vi.mocked(listarRegistros).mock.calls.length).toBe(antes + 1))
+  })
+
+  it('depois da meia-noite, busca o intervalo do novo dia', async () => {
+    montar()
+    await screen.findByTestId('glicemia')
+    const amanha = new Date('2026-12-22T00:10:00-03:00')
+    vi.setSystemTime(amanha)
+    Object.defineProperty(document, 'visibilityState', { value: 'visible', configurable: true })
+    act(() => { document.dispatchEvent(new Event('visibilitychange')) })
+    const { inicio, fim } = intervaloDoPeriodo('dia', amanha)
+    await waitFor(() => expect(listarRegistros).toHaveBeenLastCalledWith(inicio, fim))
   })
 })

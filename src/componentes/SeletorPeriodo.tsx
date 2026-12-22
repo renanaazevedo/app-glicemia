@@ -11,11 +11,12 @@ const seta = 'min-h-11 min-w-11 shrink-0 rounded-lg border border-slate-400 bg-w
 export function SeletorPeriodo(props: {
   escala: Escala
   referencia: Date
+  agora: Date
   onMudar(escala: Escala, referencia: Date): void
 }) {
-  const { escala, referencia, onMudar } = props
+  const { escala, referencia, agora, onMudar } = props
   const proximo = deslocarPeriodo(escala, referencia, 1)
-  const semProximo = intervaloDoPeriodo(escala, proximo).inicio.getTime() > Date.now()
+  const semProximo = intervaloDoPeriodo(escala, proximo).inicio.getTime() > agora.getTime()
 
   return (
     <div className="flex flex-col gap-3">

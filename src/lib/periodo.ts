@@ -26,6 +26,15 @@ export function intervaloDoPeriodo(escala: Escala, referencia: Date): { inicio: 
   return { inicio, fim: addMonths(inicio, 1) }
 }
 
+// Quando a aba volta a ficar visível: se o período aberto era o "atual" e o dia virou,
+// passa para o novo "agora"; períodos do passado ficam como estão.
+export function referenciaAoVoltar(escala: Escala, referencia: Date, agoraAntigo: Date, agoraNovo: Date): Date {
+  const { inicio, fim } = intervaloDoPeriodo(escala, referencia)
+  const eraOAtual = agoraAntigo >= inicio && agoraAntigo < fim
+  const diaVirou = startOfDay(agoraNovo).getTime() > startOfDay(agoraAntigo).getTime()
+  return eraOAtual && diaVirou ? agoraNovo : referencia
+}
+
 export function deslocarPeriodo(escala: Escala, referencia: Date, passos: number): Date {
   if (escala === 'dia') return addDays(referencia, passos)
   if (escala === 'semana') return addWeeks(referencia, passos)
