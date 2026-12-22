@@ -59,11 +59,13 @@ export async function criarRegistro(r: NovoRegistro): Promise<void> {
 }
 
 export async function atualizarRegistro(id: string, r: NovoRegistro): Promise<void> {
-  const { error } = await supabase.from('registros').update(paraLinha(r)).eq('id', id)
+  const { data, error } = await supabase.from('registros').update(paraLinha(r)).eq('id', id).select('id')
   if (error) throw new Error(error.message)
+  if (!data || data.length === 0) throw new Error('Registro não encontrado.')
 }
 
 export async function apagarRegistro(id: string): Promise<void> {
-  const { error } = await supabase.from('registros').delete().eq('id', id)
+  const { data, error } = await supabase.from('registros').delete().eq('id', id).select('id')
   if (error) throw new Error(error.message)
+  if (!data || data.length === 0) throw new Error('Registro não encontrado.')
 }

@@ -111,6 +111,25 @@ describe('Registrar', () => {
     )
   })
 
+  it('registro inexistente mostra só o erro e o link de volta', async () => {
+    vi.mocked(obterRegistro).mockResolvedValue(null)
+    montar('/registrar/zzz')
+    expect(await screen.findByText('Registro não encontrado.')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /^Salvar/ })).not.toBeInTheDocument()
+    expect(screen.queryByLabelText('Glicemia')).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Voltar ao histórico' })).toHaveAttribute('href', '/historico')
+  })
+
+  it('falha ao carregar o registro mostra só o erro', async () => {
+    vi.mocked(obterRegistro).mockRejectedValue(new Error('x'))
+    montar('/registrar/abc')
+    expect(
+      await screen.findByText('Não foi possível carregar o registro. Verifique a conexão e tente de novo.'),
+    ).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /^Salvar/ })).not.toBeInTheDocument()
+    expect(screen.queryByLabelText('Glicemia')).not.toBeInTheDocument()
+  })
+
   it('mostra erro ao falhar e mantém os dados', async () => {
     vi.mocked(criarRegistro).mockRejectedValue(new Error('x'))
     const user = montar()

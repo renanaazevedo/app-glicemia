@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import { obterNomesInsulina } from '../lib/config'
 import { atualizarRegistro, criarRegistro, obterRegistro } from '../lib/registros'
 import { ROTULO_MOMENTO, ROTULO_REFEICAO } from '../lib/rotulos'
@@ -54,6 +54,7 @@ export default function Registrar() {
   const [erros, setErros] = useState<ErrosRegistro>({})
   const [salvando, setSalvando] = useState(false)
   const [erroCarga, setErroCarga] = useState('')
+  const [erroRegistro, setErroRegistro] = useState('')
   const [carregando, setCarregando] = useState(Boolean(id))
 
   useEffect(() => {
@@ -75,7 +76,7 @@ export default function Registrar() {
       .then((r) => {
         if (!ativo) return
         if (!r) {
-          setErroCarga('Registro não encontrado.')
+          setErroRegistro('Registro não encontrado.')
         } else {
           setForm({
             medidoEm: paraCampoData(new Date(r.medidoEm)),
@@ -90,7 +91,7 @@ export default function Registrar() {
       })
       .catch(() => {
         if (!ativo) return
-        setErroCarga('Não foi possível carregar o registro.')
+        setErroRegistro('Não foi possível carregar o registro. Verifique a conexão e tente de novo.')
         setCarregando(false)
       })
     return () => { ativo = false }
@@ -121,6 +122,17 @@ export default function Registrar() {
   }
 
   if (carregando) return <p role="status">Carregando…</p>
+
+  if (erroRegistro) {
+    return (
+      <div className="mx-auto flex max-w-lg flex-col gap-4">
+        <p role="alert" className="text-red-700">{erroRegistro}</p>
+        <Link to="/historico" className="inline-flex min-h-11 items-center text-sky-800 underline">
+          Voltar ao histórico
+        </Link>
+      </div>
+    )
+  }
 
   return (
     <form onSubmit={enviar} noValidate className="mx-auto flex max-w-lg flex-col gap-5">
