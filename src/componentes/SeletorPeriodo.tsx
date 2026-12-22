@@ -39,7 +39,7 @@ export function SeletorPeriodo(props: {
       <div className="flex items-center justify-between gap-2">
         <button type="button" aria-label="Período anterior" className={seta}
           onClick={() => onMudar(escala, deslocarPeriodo(escala, referencia, -1))}>‹</button>
-        <span className="min-w-0 text-center font-medium capitalize">{rotuloDoPeriodo(escala, referencia)}</span>
+        <span className="min-w-0 text-center font-medium">{rotuloDoPeriodo(escala, referencia)}</span>
         <button type="button" aria-label="Próximo período" className={seta} disabled={semProximo}
           onClick={() => onMudar(escala, proximo)}>›</button>
       </div>
