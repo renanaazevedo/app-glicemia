@@ -12,9 +12,11 @@ export async function obterNomesInsulina(): Promise<NomesInsulina> {
 }
 
 export async function salvarNomesInsulina(n: NomesInsulina): Promise<void> {
-  const { error } = await supabase
+  const { data, error } = await supabase
     .from('app_config')
     .update({ nome_insulina_1: n[1], nome_insulina_2: n[2] })
     .eq('id', 1)
+    .select('id')
   if (error) throw new Error(error.message)
+  if (!data || data.length === 0) throw new Error('Ajustes não encontrados.')
 }
