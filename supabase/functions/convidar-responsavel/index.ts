@@ -43,6 +43,15 @@ Deno.serve(async (req) => {
       if (error) throw error
       return data.email_dono
     },
+    async existeResponsavel(email) {
+      const { data, error } = await admin.from('responsaveis').select('email').eq('email', email).maybeSingle()
+      if (error) throw error
+      return data !== null
+    },
+    async removerResponsavel(email) {
+      const { error } = await admin.from('responsaveis').delete().eq('email', email)
+      if (error) throw error
+    },
     async salvarResponsavel(email) {
       const { error } = await admin.from('responsaveis').upsert({ email })
       if (error) throw error
