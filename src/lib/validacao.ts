@@ -79,7 +79,7 @@ export function validarRegistro(
 
   if (Object.keys(erros).length > 0) return { ok: false, erros }
 
-  const momento = temGlicemia && f.momento ? f.momento : null
+  const momento = f.momento || null
   const refeicao = momento === 'antes' || momento === 'depois' ? f.refeicao || null : null
 
   return {

@@ -35,6 +35,17 @@ describe('validacao', () => {
     const r = validarRegistro({ ...base, glicemia: '', momento: '', refeicao: '', insulinaUnidades: '20', insulinaTipo: '2' }, agora)
     expect(r.ok).toBe(true)
   })
+  test('só insulina mantém momento e refeição informados', () => {
+    const r = validarRegistro({ ...base, glicemia: '', insulinaUnidades: '4', insulinaTipo: '1' }, agora)
+    expect(r.ok && r.registro).toMatchObject({ glicemiaMgdl: null, momento: 'antes', refeicao: 'cafe' })
+  })
+  test('limite de 5 minutos no futuro é aceito', () => {
+    expect(validarRegistro({ ...base, medidoEm: '2026-12-21T12:05' }, agora).ok).toBe(true)
+  })
+  test('data malformada pede a data e a hora', () => {
+    const r = validarRegistro({ ...base, medidoEm: 'abc' }, agora)
+    expect(!r.ok && r.erros.medidoEm).toBe('Informe a data e a hora.')
+  })
   test('formulário vazio', () => {
     expect(validarRegistro({ ...base, glicemia: '', insulinaUnidades: '' }, agora))
       .toEqual({ ok: false, erros: { form: 'Informe a glicemia, a insulina ou as duas.' } })
