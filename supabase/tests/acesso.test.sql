@@ -1,4 +1,10 @@
 begin;
+
+-- Limpa os dados locais dentro da transação; tudo é desfeito no rollback final.
+delete from registros;
+delete from responsaveis;
+delete from app_config;
+
 create extension if not exists pgtap with schema extensions;
 select plan(27);
 
