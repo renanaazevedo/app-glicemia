@@ -97,7 +97,7 @@ export type NomesInsulina = { 1: string; 2: string }
 
 ---
 
-### Tarefa 1: Projeto base e validação do registro
+### Task 1: Projeto base e validação do registro
 
 **Arquivos:**
 - Criar: projeto Vite (arquivos de raiz listados acima), `src/tipos.ts`, `src/lib/validacao.ts`
@@ -203,7 +203,7 @@ test('data vazia e data no futuro', () => {
 
 ---
 
-### Tarefa 2: Banco, regras de acesso e testes de RLS
+### Task 2: Banco, regras de acesso e testes de RLS
 
 **Arquivos:**
 - Criar: `supabase/migrations/20261221000000_esquema.sql`
@@ -281,7 +281,7 @@ grant execute on function e_dono(), e_responsavel(), meu_papel() to authenticate
 
 ---
 
-### Tarefa 3: Edge Function de convite
+### Task 3: Edge Function de convite
 
 **Arquivos:**
 - Criar: `supabase/functions/convidar-responsavel/convidar.ts`, `supabase/functions/convidar-responsavel/index.ts`
@@ -330,7 +330,7 @@ grant execute on function e_dono(), e_responsavel(), meu_papel() to authenticate
 
 ---
 
-### Tarefa 4: Períodos e agregação
+### Task 4: Períodos e agregação
 
 **Arquivos:**
 - Criar: `src/lib/periodo.ts`
@@ -366,7 +366,7 @@ grant execute on function e_dono(), e_responsavel(), meu_papel() to authenticate
 
 ---
 
-### Tarefa 5: Login, sessão, navegação e guardas de rota
+### Task 5: Login, sessão, navegação e guardas de rota
 
 **Arquivos:**
 - Criar: `src/lib/supabase.ts`, `src/lib/sessao.tsx`, `src/componentes/Layout.tsx`, `src/componentes/Guardas.tsx`, `src/paginas/Entrar.tsx`, `src/paginas/SemAcesso.tsx`, `src/App.tsx`, `src/main.tsx`
@@ -401,7 +401,7 @@ grant execute on function e_dono(), e_responsavel(), meu_papel() to authenticate
 
 ---
 
-### Tarefa 6: Tela de registro (novo e edição)
+### Task 6: Tela de registro (novo e edição)
 
 **Arquivos:**
 - Criar: `src/lib/registros.ts`, `src/lib/config.ts`, `src/lib/rotulos.ts`, `src/paginas/Registrar.tsx`
@@ -445,7 +445,7 @@ grant execute on function e_dono(), e_responsavel(), meu_papel() to authenticate
 
 ---
 
-### Tarefa 7: Histórico
+### Task 7: Histórico
 
 **Arquivos:**
 - Criar: `src/componentes/SeletorPeriodo.tsx`, `src/paginas/Historico.tsx`
@@ -473,7 +473,7 @@ grant execute on function e_dono(), e_responsavel(), meu_papel() to authenticate
 
 ---
 
-### Tarefa 8: Gráficos
+### Task 8: Gráficos
 
 **Arquivos:**
 - Criar: `src/componentes/GraficoGlicemia.tsx`, `src/componentes/GraficoInsulina.tsx`, `src/paginas/Graficos.tsx`
@@ -506,7 +506,7 @@ grant execute on function e_dono(), e_responsavel(), meu_papel() to authenticate
 
 ---
 
-### Tarefa 9: Responsáveis e ajustes
+### Task 9: Responsáveis e ajustes
 
 **Arquivos:**
 - Criar: `src/lib/responsaveis.ts`, `src/paginas/Responsaveis.tsx`, `src/paginas/Configuracoes.tsx`
@@ -535,7 +535,7 @@ grant execute on function e_dono(), e_responsavel(), meu_papel() to authenticate
 
 ---
 
-### Tarefa 10: Publicação e verificação ponta a ponta
+### Task 10: Publicação e verificação ponta a ponta
 
 **Arquivos:**
 - Criar: `supabase/templates/convite.html`, `supabase/templates/link-magico.html` (e-mails em português), `LEIAME.md` (como publicar e operar)
