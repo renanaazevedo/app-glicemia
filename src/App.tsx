@@ -2,6 +2,7 @@ import { Navigate, Route, Routes } from 'react-router-dom'
 import { Autenticado, SoDono } from './componentes/Guardas'
 import { Layout } from './componentes/Layout'
 import Entrar from './paginas/Entrar'
+import Historico from './paginas/Historico'
 import Registrar from './paginas/Registrar'
 import { useSessao } from './lib/sessao'
 
@@ -28,7 +29,7 @@ export default function App() {
         <Route path="/" element={<Inicio />} />
         <Route path="/registrar" element={<SoDono><Registrar /></SoDono>} />
         <Route path="/registrar/:id" element={<SoDono><Registrar /></SoDono>} />
-        <Route path="/historico" element={<Pagina titulo="Histórico" />} />
+        <Route path="/historico" element={<Historico />} />
         <Route path="/graficos" element={<Pagina titulo="Gráficos" />} />
         <Route path="/responsaveis" element={<SoDono><Pagina titulo="Responsáveis" /></SoDono>} />
         <Route path="/configuracoes" element={<SoDono><Pagina titulo="Ajustes" /></SoDono>} />
