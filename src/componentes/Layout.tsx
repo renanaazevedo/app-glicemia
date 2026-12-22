@@ -13,7 +13,7 @@ export function Layout() {
   const { papel, sair } = useSessao()
   const itens = ITENS.filter((i) => papel === 'dono' || !i.soDono)
   const classe = ({ isActive }: { isActive: boolean }) =>
-    `flex min-h-11 min-w-11 flex-col items-center justify-center px-2 text-sm md:flex-row md:gap-2 md:px-3 md:text-base ${
+    `flex min-h-11 min-w-0 flex-1 flex-col items-center justify-center px-0 text-[10px] tracking-tight leading-tight md:flex-none md:flex-row md:gap-2 md:px-3 md:text-base ${
       isActive ? 'font-semibold text-sky-700' : 'text-slate-700'
     }`
 
@@ -37,12 +37,12 @@ export function Layout() {
       </div>
       <nav
         aria-label="Principal (celular)"
-        className="fixed inset-x-0 bottom-0 z-10 flex justify-around border-t border-slate-200 bg-white md:hidden"
+        className="fixed inset-x-0 bottom-0 z-10 flex border-t border-slate-200 bg-white md:hidden"
       >
         {itens.map((i) => (
           <NavLink key={i.para} to={i.para} className={classe}>
             <span aria-hidden="true">{i.icone}</span>
-            <span>{i.texto}</span>
+            <span className="max-w-full truncate">{i.texto}</span>
           </NavLink>
         ))}
       </nav>
