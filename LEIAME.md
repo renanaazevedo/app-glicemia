@@ -115,10 +115,12 @@ O envio de e-mails embutido do Supabase **só entrega para pessoas da equipe do 
 ### 3.4 Configurar o login (painel do Supabase)
 - **Authentication → Sign In / Providers**: desative **Allow new users to sign up**.
 - **Authentication → Sign In / Providers → Email**: em *Minimum password length*, coloque `8`.
+- **Deixe desligado** *Secure password change* (em **Authentication → Sign In / Providers → Email**). O app não pede a senha atual para trocar a senha, e com essa opção ligada a troca falharia.
 - **Authentication → URL Configuration**: em *Site URL* coloque `https://<projeto>.pages.dev`. Em *Redirect URLs*, adicione `https://<projeto>.pages.dev/**` (com o `/**` no fim, para os links de "criar senha" funcionarem).
 - **Authentication → Emails → Templates**:
   - *Invite user*: assunto `Você foi convidado para acompanhar a glicemia`; cole o conteúdo de `supabase/templates/convite.html`.
   - *Reset Password*: assunto `Crie sua senha`; cole o conteúdo de `supabase/templates/senha.html`.
+  - O modelo *Magic Link* não é mais usado pelo app; pode deixar como está.
 
 ### 3.5 Publicar a função de convite
 > ⚠️ O `supabase login` e as chaves do projeto (`SERVICE_ROLE` / secret) dão controle total. Nunca compartilhe nem publique essas chaves, e nunca as coloque no Git.
@@ -153,7 +155,8 @@ Depois, em **Authentication → Users → Add user → Create new user**, crie e
 ## 6. Se algo der errado
 
 - **A pessoa convidada não consegue entrar ("E-mail ou senha incorretos").** Ela ainda não criou a senha. O **primeiro acesso é pelo link do e-mail de convite**, que leva à tela de criar senha. Se o convite se perdeu, ela pode usar **Esqueci minha senha** na tela de entrada.
-- **O link abre o app, mas não a tela de criar senha.** Falta `https://<projeto>.pages.dev/**` em *Redirect URLs* (passo 3.4). Corrija e peça um novo link. Enquanto isso, quem já entrou pode criar a senha pelo item **Senha**, no topo do app.
+- **O link abre o app, mas não a tela de criar senha.** Confira a *Site URL* e as *Redirect URLs* (passo 3.4) e o segredo `SITE_URL` (passo 3.5). Corrija e peça um novo link. Enquanto isso, quem já entrou pode criar a senha pelo item **Senha**, no topo do app.
+- **Alguém abriu o convite mas fechou antes de salvar a senha.** A conta fica sem senha e a tela de entrada diz "E-mail ou senha incorretos". Use **Esqueci minha senha** para receber o link de novo.
 - **O convite se perdeu, expirou ou foi enviado antes da Site URL estar certa.** Envie de novo:
   - *Dono:* use **Esqueci minha senha** na tela de entrada. Se nem isso funcionar, no painel do Supabase, **Authentication → Users**, abra o usuário e defina uma nova senha.
   - *Responsáveis:* no app, na tela **Responsáveis**, envie o convite outra vez para o e-mail da pessoa. Quem já tinha conta recebe o e-mail "Crie sua senha".

@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { useSessao } from '../lib/sessao'
-import { supabase } from '../lib/supabase'
+import { linkDeEntrada, supabase } from '../lib/supabase'
 import { TAMANHO_MINIMO_SENHA, validarSenha } from '../lib/validacao'
 
 type Estado =
@@ -12,9 +12,22 @@ type Estado =
 
 const campo = 'min-h-11 w-full rounded-lg border border-slate-400 px-3 text-base'
 const FALHA = 'Não foi possível salvar a senha. Verifique a conexão e tente de novo.'
+const SESSAO_ENCERRADA = 'Sua sessão terminou. Entre de novo ou use "Esqueci minha senha" na tela de entrada.'
+
+function mensagemDeErro(error: { code?: string; name?: string; status?: number }): string {
+  if (error.code === 'same_password') return 'Essa já é a sua senha atual. Escolha outra.'
+  if (error.code === 'weak_password') return `A senha precisa ter pelo menos ${TAMANHO_MINIMO_SENHA} caracteres.`
+  if (error.name === 'AuthSessionMissingError' || error.code === 'session_not_found' || error.code === 'session_expired') {
+    return SESSAO_ENCERRADA
+  }
+  if (error.status === 429) return 'Muitas tentativas. Aguarde alguns minutos e tente de novo.'
+  return FALHA
+}
 
 /**
  * criar: aberta pelo link do convite ou de "Esqueci minha senha" (fora do menu).
+ *   Só mostra o formulário se esta abertura do app veio de um link válido: assim um
+ *   link vencido aberto num aparelho onde outra pessoa está logada não troca a senha dela.
  * trocar: dentro do app, para quem já entrou.
  */
 export default function Senha({ modo }: { modo: 'criar' | 'trocar' }) {
@@ -30,7 +43,10 @@ export default function Senha({ modo }: { modo: 'criar' | 'trocar' }) {
 
   if (carregando) return <p className="p-4" role="status">Carregando…</p>
 
-  if (!email) {
+  const linkInvalido = modo === 'criar' && (linkDeEntrada === 'erro' || !email)
+  if (modo === 'criar' && !linkInvalido && linkDeEntrada === null) return <Navigate to="/senha" replace />
+
+  if (linkInvalido) {
     return (
       <Moldura className={classeMoldura}>
         <h1 className="mb-4 text-2xl font-semibold">{titulo}</h1>
@@ -51,12 +67,7 @@ export default function Senha({ modo }: { modo: 'criar' | 'trocar' }) {
     setEstado({ tipo: 'salvando' })
     try {
       const { error } = await supabase.auth.updateUser({ password: senha })
-      if (error) {
-        return setEstado({
-          tipo: 'erro',
-          mensagem: error.code === 'same_password' ? 'Essa já é a sua senha atual. Escolha outra.' : FALHA,
-        })
-      }
+      if (error) return setEstado({ tipo: 'erro', mensagem: mensagemDeErro(error) })
       if (modo === 'criar') return navigate('/', { replace: true })
       setSenha('')
       setRepetida('')
@@ -74,7 +85,7 @@ export default function Senha({ modo }: { modo: 'criar' | 'trocar' }) {
       </p>
       <form onSubmit={salvar} noValidate className="flex flex-col gap-4">
         {/* Ajuda o gerenciador de senhas do navegador a guardar a senha na conta certa. */}
-        <input type="email" name="username" autoComplete="username" value={email} readOnly hidden />
+        <input type="email" name="username" autoComplete="username" value={email ?? ''} readOnly hidden />
         <div className="flex flex-col gap-1">
           <label className="flex flex-col gap-1 text-base">
             Nova senha

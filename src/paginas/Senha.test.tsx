@@ -9,17 +9,22 @@ const sessao: { email: string | null; carregando: boolean } = { email: 'pessoa@e
 vi.mock('../lib/sessao', () => ({
   useSessao: () => ({ ...sessao, papel: 'responsavel', erro: false, tentarDeNovo: vi.fn(), sair: vi.fn() }),
 }))
+const link = vi.hoisted(() => ({ valor: 'senha' as 'senha' | 'erro' | null }))
 vi.mock('../lib/supabase', () => ({
   supabase: { auth: { updateUser: vi.fn() } },
+  get linkDeEntrada() {
+    return link.valor
+  },
 }))
 
 const atualizar = vi.mocked(supabase.auth.updateUser)
 
 function renderizar(modo: 'criar' | 'trocar') {
   return render(
-    <MemoryRouter initialEntries={['/senha']}>
+    <MemoryRouter initialEntries={[modo === 'criar' ? '/criar-senha' : '/senha']}>
       <Routes>
-        <Route path="/senha" element={<Senha modo={modo} />} />
+        <Route path="/criar-senha" element={<Senha modo="criar" />} />
+        <Route path="/senha" element={<Senha modo="trocar" />} />
         <Route path="/" element={<p>Página inicial</p>} />
         <Route path="/entrar" element={<p>Página de entrada</p>} />
       </Routes>
@@ -29,7 +34,7 @@ function renderizar(modo: 'criar' | 'trocar') {
 
 async function preencher(senha: string, repetida = senha) {
   const user = userEvent.setup()
-  await user.type(screen.getByLabelText('Nova senha'), senha)
+  await user.type(screen.getByLabelText('Nova senha', { exact: true }), senha)
   await user.type(screen.getByLabelText('Repita a nova senha'), repetida)
   await user.click(screen.getByRole('button', { name: 'Salvar senha' }))
   return user
@@ -39,6 +44,7 @@ describe('Senha', () => {
   beforeEach(() => {
     sessao.email = 'pessoa@exemplo.com'
     sessao.carregando = false
+    link.valor = 'senha'
     atualizar.mockReset()
   })
 
@@ -58,7 +64,7 @@ describe('Senha', () => {
     expect(screen.getByRole('heading', { name: 'Trocar senha' })).toBeInTheDocument()
     await preencher('nova-senha-123')
     expect(await screen.findByRole('status')).toHaveTextContent('Senha alterada.')
-    expect(screen.getByLabelText('Nova senha')).toHaveValue('')
+    expect(screen.getByLabelText('Nova senha', { exact: true })).toHaveValue('')
     expect(screen.getByLabelText('Repita a nova senha')).toHaveValue('')
   })
 
@@ -101,6 +107,35 @@ describe('Senha', () => {
     expect(screen.queryByLabelText('Nova senha')).not.toBeInTheDocument()
     await userEvent.click(screen.getByRole('link', { name: 'Ir para a entrada' }))
     expect(screen.getByText('Página de entrada')).toBeInTheDocument()
+  })
+
+  it('criar com link vencido e outra pessoa logada não mostra o formulário', () => {
+    link.valor = 'erro'
+    renderizar('criar')
+    expect(screen.getByRole('alert')).toHaveTextContent('Este link não vale mais.')
+    expect(screen.queryByLabelText('Nova senha', { exact: true })).not.toBeInTheDocument()
+  })
+
+  it('criar aberto sem link, já logado, vai para Trocar senha', () => {
+    link.valor = null
+    renderizar('criar')
+    expect(screen.getByRole('heading', { name: 'Trocar senha' })).toBeInTheDocument()
+  })
+
+  it('senha recusada pelo servidor como fraca mostra a regra', async () => {
+    atualizar.mockResolvedValue({ data: {}, error: { code: 'weak_password', message: 'x' } } as never)
+    renderizar('trocar')
+    await preencher('nova-senha-123')
+    expect(await screen.findByRole('alert')).toHaveTextContent('A senha precisa ter pelo menos 8 caracteres.')
+  })
+
+  it('sessão encerrada ao salvar pede para entrar de novo', async () => {
+    atualizar.mockResolvedValue({ data: {}, error: { name: 'AuthSessionMissingError', message: 'Auth session missing!' } } as never)
+    renderizar('trocar')
+    await preencher('nova-senha-123')
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Sua sessão terminou. Entre de novo ou use "Esqueci minha senha" na tela de entrada.',
+    )
   })
 
   it('criar enquanto a sessão carrega mostra aviso de carregamento', () => {

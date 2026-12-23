@@ -73,6 +73,20 @@ describe('Entrar', () => {
     )
   })
 
+  it('e-mail não confirmado tem aviso próprio', async () => {
+    entrarComSenha.mockResolvedValue({ data: {}, error: { code: 'email_not_confirmed', message: 'x' } } as never)
+    await entrar()
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Este e-mail ainda não foi confirmado. Abra o link do e-mail de convite ou peça um novo convite.',
+    )
+  })
+
+  it('tentativas demais pedem para esperar', async () => {
+    entrarComSenha.mockResolvedValue({ data: {}, error: { status: 429, code: 'over_request_rate_limit', message: 'x' } } as never)
+    await entrar()
+    expect(await screen.findByRole('alert')).toHaveTextContent('Muitas tentativas. Aguarde alguns minutos e tente de novo.')
+  })
+
   it('falha inesperada (exceção) também mostra aviso', async () => {
     entrarComSenha.mockRejectedValue(new Error('rede'))
     await entrar()

@@ -11,10 +11,21 @@ type Estado =
 
 const campo = 'min-h-11 w-full rounded-lg border border-slate-400 px-3 text-base'
 const botaoPrincipal = 'min-h-11 rounded-lg bg-sky-700 px-4 text-base text-white disabled:opacity-60'
-const botaoTexto = 'min-h-11 self-start text-base text-sky-800 underline'
+const botaoTexto = 'inline-flex min-h-11 items-center text-base text-sky-800 underline'
 
 const SEM_CONEXAO_ENTRAR = 'Não foi possível entrar. Verifique a conexão e tente de novo.'
 const SEM_CONEXAO_LINK = 'Não foi possível enviar o link. Verifique a conexão e tente de novo.'
+
+function mensagemDeErroAoEntrar(error: { code?: string; status?: number }): string {
+  if (error.code === 'invalid_credentials') return 'E-mail ou senha incorretos.'
+  if (error.code === 'email_not_confirmed') {
+    return 'Este e-mail ainda não foi confirmado. Abra o link do e-mail de convite ou peça um novo convite.'
+  }
+  if (error.status === 429 || error.code === 'over_request_rate_limit') {
+    return 'Muitas tentativas. Aguarde alguns minutos e tente de novo.'
+  }
+  return SEM_CONEXAO_ENTRAR
+}
 
 export default function Entrar() {
   const { carregando, email: emailDaSessao } = useSessao()
@@ -37,10 +48,7 @@ export default function Entrar() {
     try {
       const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password: senha })
       if (!error) return // a sessão muda e esta tela redireciona sozinha
-      setEstado({
-        tipo: 'erro',
-        mensagem: error.code === 'invalid_credentials' ? 'E-mail ou senha incorretos.' : SEM_CONEXAO_ENTRAR,
-      })
+      setEstado({ tipo: 'erro', mensagem: mensagemDeErroAoEntrar(error) })
     } catch {
       setEstado({ tipo: 'erro', mensagem: SEM_CONEXAO_ENTRAR })
     }
@@ -107,7 +115,8 @@ export default function Entrar() {
             Esqueci minha senha
           </button>
           <p className="mt-4 text-sm text-slate-600">
-            Primeiro acesso? Abra o link do e-mail de convite para criar sua senha.
+            Primeiro acesso? Abra o link do e-mail de convite para criar sua senha. Se ele se perdeu, use
+            "Esqueci minha senha".
           </p>
         </>
       ) : (

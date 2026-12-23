@@ -28,6 +28,9 @@ Deno.serve(async (req) => {
   } catch {
     console.error('convidar-responsavel: SITE_URL inválida:', siteUrl)
   }
+  if (!paginaCriarSenha) {
+    console.warn('convidar-responsavel: sem SITE_URL nem Origin; o link do e-mail vai para a Site URL, sem a tela de criar senha.')
+  }
 
   const clienteChamador = createClient(url, anonKey, {
     global: { headers: { Authorization: req.headers.get('Authorization') ?? '' } },
