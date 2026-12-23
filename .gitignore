@@ -5,3 +5,14 @@ dist/
 .env.local
 supabase/.env.local
 .DS_Store
+
+# Vite
+logs
+*.log
+dist-ssr
+*.local
+.vscode/*
+!.vscode/extensions.json
+.idea
+*.suo
+*.sw?

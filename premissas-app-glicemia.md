@@ -76,6 +76,7 @@ Regras:
 
 - Aplicação web responsiva, sem app nativo, com um único código para celular e computador **(decisão minha)**.
 - Ficam para a etapa de planejamento: tecnologias, onde os dados ficam guardados, como funciona o login e qual serviço envia os e-mails. A escolha precisa respeitar o custo zero ou quase zero.
+- **Login com e-mail e senha** (decisão do usuário em 2026-12-23, no lugar do link por e-mail). O primeiro acesso é pelo convite, que leva à criação da senha. Há "Esqueci minha senha" e a opção de trocar a senha dentro do app. Senha com no mínimo 8 caracteres.
 
 ## 7. Critério de sucesso
 
