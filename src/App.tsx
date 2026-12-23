@@ -7,6 +7,7 @@ import Graficos from './paginas/Graficos'
 import Historico from './paginas/Historico'
 import { RegistrarRota } from './paginas/Registrar'
 import Responsaveis from './paginas/Responsaveis'
+import Senha from './paginas/Senha'
 import { useSessao } from './lib/sessao'
 
 function Inicio() {
@@ -18,6 +19,7 @@ export default function App() {
   return (
     <Routes>
       <Route path="/entrar" element={<Entrar />} />
+      <Route path="/criar-senha" element={<Senha modo="criar" />} />
       <Route
         element={
           <Autenticado>
@@ -32,6 +34,7 @@ export default function App() {
         <Route path="/graficos" element={<Graficos />} />
         <Route path="/responsaveis" element={<SoDono><Responsaveis /></SoDono>} />
         <Route path="/configuracoes" element={<SoDono><Configuracoes /></SoDono>} />
+        <Route path="/senha" element={<Senha modo="trocar" />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

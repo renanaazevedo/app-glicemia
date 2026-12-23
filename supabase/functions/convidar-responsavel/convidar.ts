@@ -4,7 +4,7 @@ export interface DepsConvite {
   salvarResponsavel(email: string): Promise<void>
   removerResponsavel(email: string): Promise<void>
   convidarNovoUsuario(email: string): Promise<'enviado' | 'ja_existe'>
-  enviarLinkDeAcesso(email: string): Promise<void>
+  enviarLinkDeSenha(email: string): Promise<void>
 }
 
 interface Resposta {
@@ -48,7 +48,7 @@ export async function convidar(
     await deps.salvarResponsavel(email)
     try {
       const resultado = await deps.convidarNovoUsuario(email)
-      if (resultado === 'ja_existe') await deps.enviarLinkDeAcesso(email)
+      if (resultado === 'ja_existe') await deps.enviarLinkDeSenha(email)
     } catch (e) {
       // Convite que não saiu não pode deixar acesso liberado (só para quem não era responsável antes).
       if (!jaEra) {

@@ -20,7 +20,14 @@ Deno.serve(async (req) => {
   const url = Deno.env.get('SUPABASE_URL')!
   const anonKey = Deno.env.get('SUPABASE_ANON_KEY')!
   const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
-  const siteUrl = Deno.env.get('SITE_URL')
+  // Sem o segredo SITE_URL (como no computador), usa o endereço de onde o app chamou.
+  const siteUrl = Deno.env.get('SITE_URL') ?? req.headers.get('origin') ?? undefined
+  let paginaCriarSenha: string | undefined
+  try {
+    paginaCriarSenha = siteUrl ? new URL('/criar-senha', siteUrl).toString() : undefined
+  } catch {
+    console.error('convidar-responsavel: SITE_URL inválida:', siteUrl)
+  }
 
   const clienteChamador = createClient(url, anonKey, {
     global: { headers: { Authorization: req.headers.get('Authorization') ?? '' } },
@@ -57,17 +64,14 @@ Deno.serve(async (req) => {
       if (error) throw error
     },
     async convidarNovoUsuario(email) {
-      const { error } = await admin.auth.admin.inviteUserByEmail(email, { redirectTo: siteUrl })
+      const { error } = await admin.auth.admin.inviteUserByEmail(email, { redirectTo: paginaCriarSenha })
       if (!error) return 'enviado'
       if (error.status === 422) return 'ja_existe'
       throw error
     },
-    async enviarLinkDeAcesso(email) {
+    async enviarLinkDeSenha(email) {
       const anon = createClient(url, anonKey)
-      const { error } = await anon.auth.signInWithOtp({
-        email,
-        options: { shouldCreateUser: false, emailRedirectTo: siteUrl },
-      })
+      const { error } = await anon.auth.resetPasswordForEmail(email, { redirectTo: paginaCriarSenha })
       if (error) throw error
     },
   }

@@ -18,7 +18,7 @@ vi.mock('../lib/sessao', () => ({
   SessaoProvider: ({ children }: { children: React.ReactNode }) => children,
 }))
 vi.mock('../lib/supabase', () => ({
-  supabase: { auth: { signInWithOtp: vi.fn() } },
+  supabase: { auth: { signInWithPassword: vi.fn(), resetPasswordForEmail: vi.fn(), updateUser: vi.fn() } },
 }))
 
 function renderEm(rota: string) {
@@ -75,7 +75,26 @@ describe('guardas de rota', () => {
     estado.email = null
     estado.papel = null
     renderEm('/historico')
-    expect(screen.getByRole('button', { name: 'Enviar link de acesso' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Entrar' })).toBeInTheDocument()
+  })
+
+  it('responsável abre Trocar senha', () => {
+    renderEm('/senha')
+    expect(screen.getByRole('heading', { name: 'Trocar senha' })).toBeInTheDocument()
+  })
+
+  it('criar senha fica fora do menu e abre sem papel', () => {
+    estado.papel = null
+    renderEm('/criar-senha')
+    expect(screen.getByRole('heading', { name: 'Criar sua senha' })).toBeInTheDocument()
+    expect(screen.queryByRole('navigation')).not.toBeInTheDocument()
+  })
+
+  it('sem e-mail em /senha vai para a página Entrar', () => {
+    estado.email = null
+    estado.papel = null
+    renderEm('/senha')
+    expect(screen.getByRole('button', { name: 'Entrar' })).toBeInTheDocument()
   })
 
   it('e-mail sem papel mostra aviso e botão Sair', () => {
@@ -100,7 +119,7 @@ describe('Layout', () => {
   it('dono vê todos os links', () => {
     estado.papel = 'dono'
     renderLayout()
-    for (const nome of ['Registrar', 'Histórico', 'Gráficos', 'Responsáveis', 'Ajustes']) {
+    for (const nome of ['Registrar', 'Histórico', 'Gráficos', 'Responsáveis', 'Ajustes', 'Senha']) {
       expect(screen.getAllByRole('link', { name: nome }).length).toBeGreaterThan(0)
     }
   })
@@ -109,7 +128,7 @@ describe('Layout', () => {
     estado.papel = 'responsavel'
     renderLayout()
     expect(screen.getAllByRole('link').map((l) => l.textContent)).toEqual(
-      expect.arrayContaining(['Histórico', 'Gráficos']),
+      expect.arrayContaining(['Histórico', 'Gráficos', 'Senha']),
     )
     for (const nome of ['Registrar', 'Responsáveis', 'Ajustes']) {
       expect(screen.queryByRole('link', { name: nome })).not.toBeInTheDocument()

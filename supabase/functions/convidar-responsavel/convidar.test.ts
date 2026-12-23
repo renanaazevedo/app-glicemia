@@ -27,7 +27,7 @@ function criarDeps(opcoes: {
       if (opcoes.falhaAoConvidar) throw new Error('smtp fora do ar')
       return opcoes.convite ?? 'enviado'
     },
-    enviarLinkDeAcesso: async (email) => {
+    enviarLinkDeSenha: async (email) => {
       chamadas.push(`link:${email}`)
       if (opcoes.falhaAoEnviarLink) throw new Error('smtp fora do ar')
     },
@@ -84,7 +84,7 @@ describe('convidar', () => {
     ])
   })
 
-  it('reconvite: usuário já existe, envia link de acesso', async () => {
+  it('reconvite: usuário já existe, envia link para criar senha', async () => {
     const { deps, chamadas } = criarDeps({ convite: 'ja_existe' })
     const r = await convidar(deps, 'dono@exemplo.com', 'mae@exemplo.com')
     expect(r).toEqual({ status: 200, corpo: { ok: true } })

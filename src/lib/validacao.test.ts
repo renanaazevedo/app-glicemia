@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { parseNumeroBR, validarRegistro, type FormularioRegistro } from './validacao'
+import { parseNumeroBR, validarRegistro, validarSenha, type FormularioRegistro } from './validacao'
 
 const agora = new Date('2026-12-21T12:00:00-03:00')
 const base: FormularioRegistro = {
@@ -76,5 +76,18 @@ describe('validacao', () => {
     const futuro = validarRegistro({ ...base, medidoEm: '2026-12-21T12:06' }, agora)
     expect(!futuro.ok && futuro.erros.medidoEm).toBe('A data e a hora não podem estar no futuro.')
     expect(validarRegistro({ ...base, medidoEm: '2026-12-21T12:04' }, agora).ok).toBe(true) // tolerância de 5 min
+  })
+})
+
+describe('validarSenha', () => {
+  test('aceita senha de 8 caracteres ou mais repetida igual', () => {
+    expect(validarSenha('12345678', '12345678')).toBeNull()
+    expect(validarSenha('uma senha longa', 'uma senha longa')).toBeNull()
+  })
+  test('recusa senha curta', () => {
+    expect(validarSenha('1234567', '1234567')).toBe('A senha precisa ter pelo menos 8 caracteres.')
+  })
+  test('recusa quando a repetição é diferente', () => {
+    expect(validarSenha('12345678', '12345679')).toBe('As senhas não são iguais.')
   })
 })

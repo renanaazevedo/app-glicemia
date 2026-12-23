@@ -87,3 +87,14 @@ export function validarRegistro(
     registro: { medidoEm, glicemiaMgdl, momento, refeicao, insulinaUnidades, insulinaTipo },
   }
 }
+
+export const TAMANHO_MINIMO_SENHA = 8
+
+/** Devolve a mensagem de erro, ou null quando a senha serve. */
+export function validarSenha(senha: string, repetida: string): string | null {
+  if (senha.length < TAMANHO_MINIMO_SENHA) {
+    return `A senha precisa ter pelo menos ${TAMANHO_MINIMO_SENHA} caracteres.`
+  }
+  if (senha !== repetida) return 'As senhas não são iguais.'
+  return null
+}

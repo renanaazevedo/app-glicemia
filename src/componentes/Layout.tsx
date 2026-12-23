@@ -28,9 +28,19 @@ export function Layout() {
           ))}
         </nav>
         <span className="font-semibold md:hidden">Glicemia</span>
-        <button type="button" onClick={() => void sair()} className="min-h-11 min-w-11 px-3 text-base text-slate-700">
-          Sair
-        </button>
+        <div className="flex items-center">
+          <NavLink
+            to="/senha"
+            className={({ isActive }) =>
+              `inline-flex min-h-11 min-w-11 items-center px-3 text-base ${isActive ? 'font-semibold text-sky-700' : 'text-slate-700'}`
+            }
+          >
+            Senha
+          </NavLink>
+          <button type="button" onClick={() => void sair()} className="min-h-11 min-w-11 px-3 text-base text-slate-700">
+            Sair
+          </button>
+        </div>
       </header>
       <div className="mx-auto max-w-3xl px-4 py-4">
         <Outlet />

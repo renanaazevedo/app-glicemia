@@ -36,14 +36,15 @@ npm run dev      # abre em http://localhost:5173
    echo "insert into app_config (email_dono) values (lower('<email-da-pessoa-com-diabetes>'));" | \
      docker exec -i $(docker ps --format '{{.Names}}' | grep supabase_db) psql -U postgres
    ```
-2. Convide o mesmo e-mail pela API de administração (use a `SERVICE_ROLE_KEY` do `npx supabase status`).
+2. Crie a conta do dono, já com senha, pela API de administração (use a `SERVICE_ROLE_KEY` do `npx supabase status`). A senha precisa ter pelo menos 8 caracteres.
    > ⚠️ **Essa chave dá acesso total ao banco. Nunca compartilhe, nunca publique e nunca coloque no Git nem no `.env` do site.**
    ```bash
-   curl -X POST http://127.0.0.1:54321/auth/v1/invite \
+   curl -X POST http://127.0.0.1:54321/auth/v1/admin/users \
      -H "apikey: <service-role-key>" -H "Authorization: Bearer <service-role-key>" \
-     -H "Content-Type: application/json" -d '{"email":"<email-da-pessoa-com-diabetes>"}'
+     -H "Content-Type: application/json" \
+     -d '{"email":"<email-da-pessoa-com-diabetes>","password":"<senha>","email_confirm":true}'
    ```
-3. Os e-mails locais não saem de verdade: abra o Mailpit em http://127.0.0.1:54324, clique no link do convite e depois use o app.
+3. Entre no app com esse e-mail e essa senha. Os e-mails locais (convites e "Esqueci minha senha") não saem de verdade: eles aparecem no Mailpit, em http://127.0.0.1:54324.
 
 #### Convidar responsáveis no computador
 
@@ -113,10 +114,11 @@ O envio de e-mails embutido do Supabase **só entrega para pessoas da equipe do 
 
 ### 3.4 Configurar o login (painel do Supabase)
 - **Authentication → Sign In / Providers**: desative **Allow new users to sign up**.
-- **Authentication → URL Configuration**: em *Site URL* e *Redirect URLs* coloque `https://<projeto>.pages.dev`.
+- **Authentication → Sign In / Providers → Email**: em *Minimum password length*, coloque `8`.
+- **Authentication → URL Configuration**: em *Site URL* coloque `https://<projeto>.pages.dev`. Em *Redirect URLs*, adicione `https://<projeto>.pages.dev/**` (com o `/**` no fim, para os links de "criar senha" funcionarem).
 - **Authentication → Emails → Templates**:
   - *Invite user*: assunto `Você foi convidado para acompanhar a glicemia`; cole o conteúdo de `supabase/templates/convite.html`.
-  - *Magic Link*: assunto `Seu link de acesso`; cole o conteúdo de `supabase/templates/link-magico.html`.
+  - *Reset Password*: assunto `Crie sua senha`; cole o conteúdo de `supabase/templates/senha.html`.
 
 ### 3.5 Publicar a função de convite
 > ⚠️ O `supabase login` e as chaves do projeto (`SERVICE_ROLE` / secret) dão controle total. Nunca compartilhe nem publique essas chaves, e nunca as coloque no Git.
@@ -131,12 +133,14 @@ No painel: **SQL Editor** e rode:
 ```sql
 insert into app_config (email_dono) values (lower('<email-da-pessoa-com-diabetes>'));
 ```
-Depois, **Authentication → Users → Invite user** e convide esse mesmo e-mail.
+Depois, em **Authentication → Users → Add user → Create new user**, crie esse mesmo e-mail com uma senha de pelo menos 8 caracteres e marque **Auto Confirm User**. O dono já entra no app com e-mail e senha, sem precisar de e-mail de convite.
 
 ## 4. Checklist de verificação (no celular real)
 
-- [ ] O dono entra pelo link do e-mail de convite (primeiro acesso; veja "Se algo der errado") e registra uma glicemia com dose `1,5`. O registro aparece no histórico e nos gráficos.
-- [ ] O dono convida um segundo e-mail. A pessoa convidada recebe o e-mail em português, entra pelo link do convite (veja "Se algo der errado") e vê histórico e gráficos, **sem** as abas Registrar, Responsáveis e Ajustes. Abrir `/registrar` na URL redireciona.
+- [ ] O dono entra com e-mail e senha e registra uma glicemia com dose `1,5`. O registro aparece no histórico e nos gráficos.
+- [ ] O dono convida um segundo e-mail. A pessoa convidada recebe o e-mail em português, abre o link, cria a senha e vê histórico e gráficos, **sem** as abas Registrar, Responsáveis e Ajustes. Abrir `/registrar` na URL redireciona.
+- [ ] Depois de tocar em **Sair**, a pessoa convidada entra de novo só com e-mail e senha.
+- [ ] Na tela de entrada, **Esqueci minha senha** manda um e-mail "Crie sua senha"; o link abre a tela para criar uma nova senha.
 - [ ] O dono remove esse acesso. Ao recarregar, a pessoa removida vê "Este e-mail não tem acesso…".
 - [ ] Um e-mail não convidado tenta entrar e recebe a mensagem de erro, sem ganhar acesso.
 - [ ] As telas estão boas em 320px, num celular comum e no computador.
@@ -148,9 +152,10 @@ Depois, **Authentication → Users → Invite user** e convide esse mesmo e-mail
 
 ## 6. Se algo der errado
 
-- **A pessoa convidada não consegue entrar pela tela de login ("link de acesso").** Como o cadastro aberto está desativado, o **primeiro acesso precisa ser pelo link do e-mail de convite**. Só depois de aceitar o convite a pessoa consegue pedir novos links de acesso pela tela de login.
+- **A pessoa convidada não consegue entrar ("E-mail ou senha incorretos").** Ela ainda não criou a senha. O **primeiro acesso é pelo link do e-mail de convite**, que leva à tela de criar senha. Se o convite se perdeu, ela pode usar **Esqueci minha senha** na tela de entrada.
+- **O link abre o app, mas não a tela de criar senha.** Falta `https://<projeto>.pages.dev/**` em *Redirect URLs* (passo 3.4). Corrija e peça um novo link. Enquanto isso, quem já entrou pode criar a senha pelo item **Senha**, no topo do app.
 - **O convite se perdeu, expirou ou foi enviado antes da Site URL estar certa.** Envie de novo:
-  - *Dono:* no painel do Supabase, **Authentication → Users**, remova o usuário e use **Invite user** de novo com o mesmo e-mail.
-  - *Responsáveis:* no app, na tela **Responsáveis**, envie o convite outra vez para o e-mail da pessoa.
+  - *Dono:* use **Esqueci minha senha** na tela de entrada. Se nem isso funcionar, no painel do Supabase, **Authentication → Users**, abra o usuário e defina uma nova senha.
+  - *Responsáveis:* no app, na tela **Responsáveis**, envie o convite outra vez para o e-mail da pessoa. Quem já tinha conta recebe o e-mail "Crie sua senha".
 - **O link do e-mail abre o endereço errado.** Confira a Site URL (passo 3.4) e o segredo `SITE_URL` (passo 3.5); depois reenvie o convite.
 - **O convite não chega.** Confira o SMTP (passo 3.3): se ele não estiver configurado e ativado, o Supabase só envia para a equipe do projeto. Veja também a caixa de spam, se o remetente foi verificado no Brevo e se o *host*, a porta, o login e a chave SMTP estão certos.
