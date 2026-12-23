@@ -9,7 +9,9 @@ const sessao: { email: string | null; carregando: boolean } = { email: 'pessoa@e
 vi.mock('../lib/sessao', () => ({
   useSessao: () => ({ ...sessao, papel: 'responsavel', erro: false, tentarDeNovo: vi.fn(), sair: vi.fn() }),
 }))
-const link = vi.hoisted(() => ({ valor: 'senha' as 'senha' | 'erro' | null }))
+type Link = { tipo: 'senha'; email: string } | { tipo: 'erro' } | null
+const LINK_DA_PESSOA: Link = { tipo: 'senha', email: 'pessoa@exemplo.com' }
+const link = vi.hoisted(() => ({ valor: null as unknown }))
 vi.mock('../lib/supabase', () => ({
   supabase: { auth: { updateUser: vi.fn() } },
   get linkDeEntrada() {
@@ -44,7 +46,7 @@ describe('Senha', () => {
   beforeEach(() => {
     sessao.email = 'pessoa@exemplo.com'
     sessao.carregando = false
-    link.valor = 'senha'
+    link.valor = LINK_DA_PESSOA
     atualizar.mockReset()
   })
 
@@ -110,7 +112,14 @@ describe('Senha', () => {
   })
 
   it('criar com link vencido e outra pessoa logada não mostra o formulário', () => {
-    link.valor = 'erro'
+    link.valor = { tipo: 'erro' }
+    renderizar('criar')
+    expect(screen.getByRole('alert')).toHaveTextContent('Este link não vale mais.')
+    expect(screen.queryByLabelText('Nova senha', { exact: true })).not.toBeInTheDocument()
+  })
+
+  it('criar com link de outra conta (link que falhou ao abrir) não mostra o formulário', () => {
+    link.valor = { tipo: 'senha', email: 'mae@exemplo.com' }
     renderizar('criar')
     expect(screen.getByRole('alert')).toHaveTextContent('Este link não vale mais.')
     expect(screen.queryByLabelText('Nova senha', { exact: true })).not.toBeInTheDocument()

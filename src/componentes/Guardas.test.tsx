@@ -19,7 +19,7 @@ vi.mock('../lib/sessao', () => ({
 }))
 vi.mock('../lib/supabase', () => ({
   supabase: { auth: { signInWithPassword: vi.fn(), resetPasswordForEmail: vi.fn(), updateUser: vi.fn() } },
-  linkDeEntrada: 'senha',
+  linkDeEntrada: { tipo: 'senha', email: 'a@b.com' },
 }))
 
 function renderEm(rota: string) {

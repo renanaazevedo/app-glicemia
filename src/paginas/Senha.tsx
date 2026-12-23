@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { useSessao } from '../lib/sessao'
+import { linkValePara } from '../lib/linkDeEntrada'
 import { linkDeEntrada, supabase } from '../lib/supabase'
 import { TAMANHO_MINIMO_SENHA, validarSenha } from '../lib/validacao'
 
@@ -43,8 +44,8 @@ export default function Senha({ modo }: { modo: 'criar' | 'trocar' }) {
 
   if (carregando) return <p className="p-4" role="status">Carregando…</p>
 
-  const linkInvalido = modo === 'criar' && (linkDeEntrada === 'erro' || !email)
-  if (modo === 'criar' && !linkInvalido && linkDeEntrada === null) return <Navigate to="/senha" replace />
+  if (modo === 'criar' && linkDeEntrada === null && email) return <Navigate to="/senha" replace />
+  const linkInvalido = modo === 'criar' ? !linkValePara(linkDeEntrada, email) : !email
 
   if (linkInvalido) {
     return (
