@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { Navigate } from 'react-router-dom'
+import { CampoSenha } from '../componentes/CampoSenha'
 import { useSessao } from '../lib/sessao'
 import { supabase } from '../lib/supabase'
 
@@ -96,17 +97,7 @@ export default function Entrar() {
           <h1 className="mb-6 text-2xl font-semibold">Entrar</h1>
           <form onSubmit={entrar} className="flex flex-col gap-4">
             {campoEmail}
-            <label className="flex flex-col gap-1 text-base">
-              Senha
-              <input
-                type="password"
-                required
-                autoComplete="current-password"
-                value={senha}
-                onChange={(e) => setSenha(e.target.value)}
-                className={campo}
-              />
-            </label>
+            <CampoSenha rotulo="Senha" valor={senha} aoMudar={setSenha} autoComplete="current-password" required />
             <button type="submit" disabled={enviando} className={botaoPrincipal}>
               Entrar
             </button>

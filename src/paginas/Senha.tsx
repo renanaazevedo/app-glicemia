@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
+import { CampoSenha } from '../componentes/CampoSenha'
 import { useSessao } from '../lib/sessao'
 import { linkValePara } from '../lib/linkDeEntrada'
 import { linkDeEntrada, supabase } from '../lib/supabase'
@@ -11,7 +12,6 @@ type Estado =
   | { tipo: 'salvo' }
   | { tipo: 'erro'; mensagem: string }
 
-const campo = 'min-h-11 w-full rounded-lg border border-slate-400 px-3 text-base'
 const FALHA = 'Não foi possível salvar a senha. Verifique a conexão e tente de novo.'
 const SESSAO_ENCERRADA = 'Sua sessão terminou. Entre de novo ou use "Esqueci minha senha" na tela de entrada.'
 
@@ -87,32 +87,14 @@ export default function Senha({ modo }: { modo: 'criar' | 'trocar' }) {
       <form onSubmit={salvar} noValidate className="flex flex-col gap-4">
         {/* Ajuda o gerenciador de senhas do navegador a guardar a senha na conta certa. */}
         <input type="email" name="username" autoComplete="username" value={email ?? ''} readOnly hidden />
-        <div className="flex flex-col gap-1">
-          <label className="flex flex-col gap-1 text-base">
-            Nova senha
-            <input
-              type="password"
-              autoComplete="new-password"
-              aria-describedby="dica-senha"
-              value={senha}
-              onChange={(e) => setSenha(e.target.value)}
-              className={campo}
-            />
-          </label>
-          <span id="dica-senha" className="text-sm text-slate-600">
-            Pelo menos {TAMANHO_MINIMO_SENHA} caracteres.
-          </span>
-        </div>
-        <label className="flex flex-col gap-1 text-base">
-          Repita a nova senha
-          <input
-            type="password"
-            autoComplete="new-password"
-            value={repetida}
-            onChange={(e) => setRepetida(e.target.value)}
-            className={campo}
-          />
-        </label>
+        <CampoSenha
+          rotulo="Nova senha"
+          valor={senha}
+          aoMudar={setSenha}
+          autoComplete="new-password"
+          dica={`Pelo menos ${TAMANHO_MINIMO_SENHA} caracteres.`}
+        />
+        <CampoSenha rotulo="Repita a nova senha" valor={repetida} aoMudar={setRepetida} autoComplete="new-password" />
         <button
           type="submit"
           disabled={estado.tipo === 'salvando'}
